@@ -30,7 +30,7 @@ To see it, with a `provenance` binary on your `PATH`:
 
 ```bash
 provenance export website            # the whole DHF, into _site/
-provenance export website --scope DOC/DOC-0001.md --out _doc
+provenance export website --scope DOC-0001 --out _doc
                                      # one document and what it shows
 provenance verify content            # the content hash on every page
 ```
@@ -69,7 +69,8 @@ assets/                  images the entities' Markdown shows
 .signatures/             append-only e-signature ledger (DES-0040)
 USR/ REQ/ DES/ SEV/ OCC/
 RSK/ VER/ VAL/ ECO/ DOC/
-REF/ CMP/ BLD/ EQP/      entity data, one file per entity (DES-0006)
+REF/ CMP/ BLD/ EQP/      entity data, one file per entity (DES-0006), each named
+                         by its identity, twelve hex digits (DES-0059)
 data/                    entities read from CSV files, one per row (DES-0053):
                          two dumps of other systems and a table kept by hand
 ```
@@ -77,7 +78,10 @@ data/                    entities read from CSV files, one per row (DES-0053):
 `VerificationProtocol` and `VerificationEvidence` both live under `VER/` by
 folder convention, but use different ID prefixes (`VER-` / `EVD-`) — folder
 placement is a convention, not the source of an entity's type or ID
-(provenance-ddf DES-0006).
+(provenance-ddf DES-0006). A file's name is its entity's identity, which
+stays the same when the ID is renamed: `provenance new Requirement` writes
+the next requirement's file, and `provenance fmt` names any other file so
+(provenance-ddf DES-0059).
 
 `Validation` is reduced to evidence only (User Need ↔ Validation Evidence,
 no Validation Protocol): it follows the identical
@@ -122,7 +126,7 @@ entity's body.)
 | File | Demonstrates |
 |---|---|
 | `schema/enums/*.yaml` | Named enum types (provenance-ddf DES-0010) |
-| `schema/SeverityLevel.yaml`, `OccurrenceLevel.yaml` | Enum-vs-linked-entity guidance — these need a numeric `score`, so they're entities, not enums. SeverityLevel says `pages: false` (provenance-ddf DES-0054): its levels are shown together, as a table, on the SeverityLevel page, and every link to one points there |
+| `schema/SeverityLevel.yaml`, `OccurrenceLevel.yaml` | Enum-vs-linked-entity guidance — these need a numeric `score`, so they're entities, not enums. Their IDs are names (`ids: manual`, provenance-ddf DES-0007), `critical` or `improbable`, renamed from `SEV-0003` and `OCC-0001` with `provenance rename`. SeverityLevel says `pages: false` (provenance-ddf DES-0054): its levels are shown together, as a table, on the SeverityLevel page, and every link to one points there |
 | `schema/Requirement.yaml` | `link` with `reverse_name` (asymmetric naming, provenance-ddf DES-0011); self-referential link (`parent_requirement`); list of an enum (`verification_methods`, `of: VerificationMethod`) |
 | `schema/Design.yaml` | List of a built-in type (`standards`, `of: string`) |
 | `schema/Risk.yaml` | `list` field with its row fields declared inline, a nested `calculated` sub-field, plus an entity-level `calculated` field aggregating across it (provenance-ddf DES-0012); a row's link to complaints read from a CSV file, counted by `COUNT`; `friendly_name` labels on its fields and `reverse_friendly_name` on its links' other ends (provenance-ddf DES-0010) |
@@ -130,7 +134,7 @@ entity's body.)
 | `schema/Anomaly.yaml`, `data/anomalies.csv`, `templates/_Anomaly.tmpl` | Rows that link out: a `link` column holding several IDs separated by `;`, one left empty; a `text` cell with a wikilink; `pages: false`, so the rows are shown together on the Anomaly page, which `_Anomaly.tmpl` lays out, and every link points there |
 | `schema/Standard.yaml`, `data/standards.csv` | A table kept by hand, read the same way; `Design.complies_with` links to its rows |
 | `schema/Evidence.yaml` | An abstract type (provenance-ddf DES-0010): the fields every kind of evidence records, declared once. `VerificationEvidence` and `ValidationEvidence` extend it; it has no entities or `id_prefix`, and `from: Evidence` (in `rules/equipment-calibration-current.yaml` and DOC-0003) stands for both |
-| `schema/VerificationSummaryReport.yaml`, `DOC/DOC-0006.md`, `DOC/DOC-0007.md`, `templates/VerificationSummaryReport.tmpl`, `templates/requirements-of-component.tmpl` | A document type written once and reused: it extends Document, numbers in its `DOC-` series, and its template holds only `{{define}}`s laid over `Document.tmpl`. Its `scope` is a query field (provenance-ddf DES-0010) selecting components: DOC-0006 the top of the component tree, DOC-0007 the component its `build` is of, the query reading the report's build with `^^build` from inside a sub-query on the component's `builds`. Each component in scope gets a section through the named template `requirements-of-component`: the requirements allocated to it, each with its protocols, executions and results, and the builds tested (`collect`); then a subsection per subcomponent, the same template again. The nesting is embedding (a query block the template writes and `markdown` runs), so headings nest and are numbered with no grouping built into Provenance. DOC-0005 cites DOC-0006, and `Document.tmpl` lists it with the internal references through `isa . "Document"` |
+| `schema/VerificationSummaryReport.yaml`, `DOC-0006`, `DOC-0007`, `templates/VerificationSummaryReport.tmpl`, `templates/requirements-of-component.tmpl` | A document type written once and reused: it extends Document, numbers in its `DOC-` series, and its template holds only `{{define}}`s laid over `Document.tmpl`. Its `scope` is a query field (provenance-ddf DES-0010) selecting components: DOC-0006 the top of the component tree, DOC-0007 the component its `build` is of, the query reading the report's build with `^^build` from inside a sub-query on the component's `builds`. Each component in scope gets a section through the named template `requirements-of-component`: the requirements allocated to it, each with its protocols, executions and results, and the builds tested (`collect`); then a subsection per subcomponent, the same template again. The nesting is embedding (a query block the template writes and `markdown` runs), so headings nest and are numbered with no grouping built into Provenance. DOC-0005 cites DOC-0006, and `Document.tmpl` lists it with the internal references through `isa . "Document"` |
 | `schema/VerificationEvidence.yaml` | Extends `Evidence`; `list` field for a frozen point-in-time record (equipment calibration), its rows a named record (`of: Equipment`) | (inherited)
 | `schema/VerificationProtocol.yaml`, `VER/VER-*.md` | A procedure as a `list` of steps, each with a description and acceptance criteria. Steps store no number; the template lays them out as a table and numbers them by position |
 | `VER/EVD-*.md` | `step_results`: a result and pass/fail for each step of the tested protocol, row *n* for step *n*. `templates/VerificationEvidence.tmpl` shows each beside its step, read through the `tests` link |
@@ -140,18 +144,18 @@ entity's body.)
 | `schema/records/Equipment.yaml` | A record: a row shape declared once and used by two lists (`VerificationEvidence` and `ValidationEvidence`). Each row is a unit actually used and links to the TestEquipment it is a unit of; a link in a row has a reverse facet like any other (`used_in`), so DOC-0005 lists each piece of equipment with its units |
 | `schema/ValidationEvidence.yaml` | Extends `Evidence`, so it has the same `equipment_used` list of the `Equipment` record |
 | `schema/ChangeRequest.yaml` | A deliberate enum-vs-rule-checked-string tradeoff, explained inline |
-| `RSK/RSK-0001.md` | `failure_modes` list populated; `row_rating`/`overall_risk_rating` are calculated, never hand-set |
-| `DOC/DOC-0001.md` | Query block (`from`/`where`/`order_by`), all four wikilink forms (`[[ID]]`, `[[ID#field]]`, `![[ID]]`) |
+| `RSK-0001` | `failure_modes` list populated; `row_rating`/`overall_risk_rating` are calculated, never hand-set |
+| `DOC-0001` | Query block (`from`/`where`/`order_by`), all four wikilink forms (`[[ID]]`, `[[ID#field]]`, `![[ID]]`) |
 | `scopes/approved-requirements.yaml` | A standalone `--scope` query file (`from`/`where`) for `export` |
 | `assets/control-loop.svg`, `assets/ecap-response.png`, `assets/bench-setup.jpg` | Images in each supported format, captioned where they are used: two figures and a table in DOC-0001, a photo in EVD-0001; DES-0001 captions an equation |
 | `assets/evd-*.svg` | Oscilloscope screenshots attached as evidence inside a step's result: a list row's `text` holds an image and its caption like any body, and the caption numbers in order wherever the evidence is shown (EVD-0001 and EVD-0002, and DOC-0005, which shows both) |
 | `schema/Reference.yaml`, `REF/` | External sources as ordinary entities: a standard (ISO 14971), a standard with amendments (IEC 60601-1) and a journal paper, cited with `[[REF-0001]]` in DOC-0001 (once with a clause, `[[REF-0001\|clause 7]]`) and in REQ-0003, which DOC-0001 embeds; `templates/_cite.tmpl` shows them as `[1]`, `[2]`, `[3, clause 7]` |
 | `schema/Definition.yaml`, `DEF/` | A glossary (the website Cookbook's *Glossary* recipe): each term is an entity, cited inline in DOC-0001 with `[[DEF-0001]]` (shown as its abbreviation, ECAP), `[[DEF-0002\|closed-loop stimulation]]` and, in a table cell, `[[DEF-0003\\|single fault]]`; `templates/Document.tmpl` lists the cited definitions in a *Definitions* section before the references |
-| `DOC/DOC-0002.md` | A query block selecting two types at once (`from: [Risk, Requirement]`), ordered together by their shared `order` field; results listed by ID (`render: id`) and by one field (`render: field:identifier`), which list entities without citing them |
-| `DOC/DOC-0003.md` | A design review checklist: one query block per check the rules make, each empty while the design passes. Sub-queries on a list (equipment rows) and a link (the tested protocol), `^` to read the enclosing entity, `value_of`, `missing`, `not_in`, a `count` aggregation over a link and a reverse link, and a sub-query on `from` to find another requirement with the same title |
-| `DOC/DOC-0004.md` | A verification protocol: purpose, the requirements in scope (`exists` on a reverse facet, shown through a named template) and out of scope (`missing`), the device under test and test equipment gathered from all the procedures (a sub-query on a reverse facet, each listed once through a named template), and the approved procedures in full with their numbered steps |
-| `DOC/DOC-0005.md` | The verification report: purpose, scope, the builds actually tested and the equipment, gathered from all the executions; every execution in date order with each protocol step beside its result, then a query per thing that would fail the report (a result other than `pass`, a step that did not pass, an approved procedure with no evidence, evidence dated before its build, lapsed calibration), each empty while verification is complete. Cites DOC-0004, which lists it as an *Internal* reference |
-| `VER/VER-0001.md`, `DOC/DOC-0004.md`, `DOC/DOC-0005.md` | Section and item references (provenance-ddf DES-0034): tagged headings (`## Records {#records}`) and ordered steps, one nested (`{#zero-probe}`, item 2(b)), every step written `1.` (Markdown counts them, so steps can be added without renumbering), referred to in each mode: `[[#preparation]]` (Section 1), `:number` (clause 6), `:title` (Records) and `:long` (Section 1 Preparation). VER-0001's own references show Section 1 on its page and Section 5.1.1 inside DOC-0004, which embeds it; DOC-0005, which doesn't, shows "of VER-0001". `templates/style.css` hides a requirement's section numbers |
+| `DOC-0002` | A query block selecting two types at once (`from: [Risk, Requirement]`), ordered together by their shared `order` field; results listed by ID (`render: id`) and by one field (`render: field:identifier`), which list entities without citing them |
+| `DOC-0003` | A design review checklist: one query block per check the rules make, each empty while the design passes. Sub-queries on a list (equipment rows) and a link (the tested protocol), `^` to read the enclosing entity, `value_of`, `missing`, `not_in`, a `count` aggregation over a link and a reverse link, and a sub-query on `from` to find another requirement with the same title |
+| `DOC-0004` | A verification protocol: purpose, the requirements in scope (`exists` on a reverse facet, shown through a named template) and out of scope (`missing`), the device under test and test equipment gathered from all the procedures (a sub-query on a reverse facet, each listed once through a named template), and the approved procedures in full with their numbered steps |
+| `DOC-0005` | The verification report: purpose, scope, the builds actually tested and the equipment, gathered from all the executions; every execution in date order with each protocol step beside its result, then a query per thing that would fail the report (a result other than `pass`, a step that did not pass, an approved procedure with no evidence, evidence dated before its build, lapsed calibration), each empty while verification is complete. Cites DOC-0004, which lists it as an *Internal* reference |
+| `VER-0001`, `DOC-0004`, `DOC-0005` | Section and item references (provenance-ddf DES-0034): tagged headings (`## Records {#records}`) and ordered steps, one nested (`{#zero-probe}`, item 2(b)), every step written `1.` (Markdown counts them, so steps can be added without renumbering), referred to in each mode: `[[#preparation]]` (Section 1), `:number` (clause 6), `:title` (Records) and `:long` (Section 1 Preparation). VER-0001's own references show Section 1 on its page and Section 5.1.1 inside DOC-0004, which embeds it; DOC-0005, which doesn't, shows "of VER-0001". `templates/style.css` hides a requirement's section numbers |
 | `schema/VerificationProtocol.yaml`, `schema/Evidence.yaml`, `VER/` | Approval and justification as a record's own data (provenance-ddf DES-0058): a protocol's `approvals` rows and its `approved_on`, the latest; evidence's dated `justifications` and its `current_as_of`, the later of its execution date and its latest justification. Both protocols are approved after their steps (2026-10-18) and VER-0001's section tags (2026-11-15); EVD-0001 is justified after them, EVD-0002 isn't |
 | `rules/*.yaml` | Rules written as queries, one per kind of check — see below |
 | `.signatures/REQ-0001-2026-08-20.yaml` | Signature record shape (provenance-ddf DES-0040) — proof fields are illustrative placeholders |
@@ -196,7 +200,7 @@ steps on 2026-10-18, after EVD-0002 was run on 2026-08-11, and nothing
 justifies it since, so `evidence-current` and `evidence-after-approval`
 report it. EVD-0001 shows the way out, a justification dated after the
 change. Every other entity satisfies every rule. A few files note in a comment what value
-would need to change to trigger the rule (e.g. `EVD-0002.md`'s note on
+would need to change to trigger the rule (e.g. `EVD-0002`'s note on
 `BLD-0002`'s `build_date`), so the failure mode is documented without leaving the
 repo in a permanently non-compliant state.
 
