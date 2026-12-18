@@ -33,7 +33,7 @@ jobs:
     env:
       # The released binary the gate runs, pinned by its hash: its line in
       # the release's SHA256SUMS. Change both together.
-      PROVENANCE_VERSION: v0.8.0-alpha
+      PROVENANCE_VERSION: v0.9.0-alpha
       PROVENANCE_SHA256: 72a1cc5877636bc798e5018ab30a804ced454b021565957ca9cabb146246ea91
     steps:
       - name: Check out this repository
