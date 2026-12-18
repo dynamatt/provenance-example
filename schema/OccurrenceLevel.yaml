@@ -1,5 +1,5 @@
 type: OccurrenceLevel
-id_prefix: OCC
+ids: manual
 fields:
   - name: label
     type: string
