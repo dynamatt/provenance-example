@@ -55,10 +55,13 @@ jobs:
 
       # One run writes every report. Nothing is written if a report
       # template fails, so the upload below only runs when there is a
-      # report to upload.
+      # report to upload. A pull request is checked out as the merge GitHub
+      # would make, a temporary commit of its own: the rules on commits read
+      # the branch's last commit instead.
       - name: Validate
         run: >-
           provenance validate
+          --commits-from "${{ github.event.pull_request.head.sha || github.sha }}"
           --output text
           --output sarif=validate.sarif
           --output pr-summary.md="$GITHUB_STEP_SUMMARY"
