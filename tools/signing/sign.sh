@@ -32,7 +32,8 @@ as() {
 
 as alvarez 'J. Alvarez' quality PER-0001
 as alvarez 'J. Alvarez' quality PER-0002 PER-0003 PER-0004
-if "$PROV" validate --output json 2>/dev/null | grep -q '"signature/configuration-unapproved"'; then
+report=$("$PROV" validate --output json 2>/dev/null) || true # it fails until all is signed
+if grep -q '"signature/configuration-unapproved"' <<<"$report"; then
   echo 'neuropulse example' | "$PROV" sign --configuration --key "$KEYS/alvarez.json"
 fi
 as natarajan 'Priya Natarajan' verification VER-0001 VER-0002
