@@ -1,0 +1,14 @@
+# Signature presence (provenance-ddf REQ-0048): a protocol that has been
+# executed is approved as it now stands. Its status is calculated from its
+# signatures, so an edit after approval is reported until it is signed again.
+severity: error
+message: "executed, but its content as it is now is not approved"
+from: VerificationProtocol
+where:
+  - field: tested_by
+    aggregation: {type: count}
+    operator: greater_than
+    value: 0
+  - field: status
+    operator: not_equals
+    value: approved

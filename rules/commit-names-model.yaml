@@ -1,0 +1,7 @@
+# A commit an AI agent wrote names the model it used, on a line of its own.
+severity: warning
+message: "an agent's commit that does not name its model, on a Co-Authored-By: line"
+from: commits
+where:
+  - {field: signer, where: {field: roles, operator: equals, value: automation}}
+  - {field: message, operator: not_matches, value: '(?m)^Co-Authored-By: Claude \S.*<noreply@anthropic\.com>$'}

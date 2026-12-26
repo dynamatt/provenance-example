@@ -1,0 +1,33 @@
+# Whoever signs (provenance-ddf DES-0039): a person, an automated agent or a
+# git host, with nothing here to tell them apart but their roles. signer:
+# marks the type, naming its fields and which roles approve signers and the
+# project's configuration (.component, schema/, rules/ and templates/). A
+# signer's keys and roles count once their record is signed in the
+# approved_by role, so editing one gives nobody anything until then.
+type: Person
+id_prefix: PER
+signer:
+  approval_keys: {field: approval_keys, key: key, revoked: revoked_from}
+  commit_keys: {field: commit_keys, key: key, revoked: revoked_from}
+  roles: roles
+  meanings: SignatureMeaning
+  approved_by: {role: quality, meaning: approved}
+  configuration_approved_by: {role: configuration, meaning: approved}
+fields:
+  - name: name
+    type: string
+    title: true
+    required: true
+  - name: roles
+    type: list
+    of: SignerRole
+  # Each key signs approvals or commits, never both.
+  - name: approval_keys
+    type: list
+    of: SignerKey
+  - name: commit_keys
+    type: list
+    of: SignerKey
+  - name: notes
+    type: text
+    body: true

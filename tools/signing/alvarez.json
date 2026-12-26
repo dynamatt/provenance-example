@@ -1,0 +1,11 @@
+{
+  "format": "provenance-key-v1",
+  "public": "ed25519:kffGSTx4S8ZPaW99x3DF4gPkcDHAseSSzJSkVCT6LKQ=",
+  "kdf": "scrypt",
+  "n": 131072,
+  "r": 8,
+  "p": 1,
+  "salt": "xoIAKgncK1t3V3bnguDXIQ==",
+  "nonce": "kQEli5k8MW5P70W7Dg+hevowGHQW/G0f",
+  "box": "mkz5K8cWErc/c28Cwh9YfDGIkyautemnyqpO0DbcJx0N3dQrbkyRQLNQ3/EmUx/U"
+}

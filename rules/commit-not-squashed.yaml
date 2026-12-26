@@ -1,0 +1,8 @@
+# A commit with one parent signed by the git host is a squash or an edit
+# made on its website: the branch's signed commits are not in the history.
+severity: warning
+message: "squashed or edited on the git host: the branch's own signed commits are lost"
+from: commits
+where:
+  - {field: parents, operator: less_than, value: 2}
+  - {field: signer, where: {field: roles, operator: equals, value: git_host}}

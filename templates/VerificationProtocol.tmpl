@@ -14,9 +14,9 @@
        once across all protocols.
      - VerificationEvidence.tmpl shows the same steps, beside the results
        recorded against them.
-     - .approvals are rows a person committed (approver, date, meaning),
-       newest last; until signatures exist they are the approval record
-       (provenance-ddf DES-0058). */}}
+     - .Signatures are the electronic signatures of what the page shows,
+       newest first (provenance-ddf DES-0031); .status is calculated from
+       them. */}}
 <article class="protocol" id="{{.ID}}">
 <h1><span class="id">{{.ID}}</span> {{title .}}</h1>
 <p class="protocol-meta">
@@ -53,12 +53,12 @@
 <p class="none">No steps written.</p>
 {{- end}}
 <h2>Approvals</h2>
-{{- if .approvals}}
+{{- if .Signatures}}
 <table class="list">
-<thead><tr><th>Date</th><th>Approver</th><th>Meaning</th></tr></thead>
+<thead><tr><th>Name</th><th>Meaning</th><th>Role</th><th>Date and time</th></tr></thead>
 <tbody>
-{{- range .approvals}}
-<tr><td>{{.date}}</td><td>{{.approver}}</td><td>{{.meaning}}</td></tr>
+{{- range .Signatures}}
+<tr><td>{{.Name}}</td><td>{{.Meaning}}</td><td>{{.Role}}</td><td>{{.Date}} {{.Time}} UTC</td></tr>
 {{- end}}
 </tbody>
 </table>

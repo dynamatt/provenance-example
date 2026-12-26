@@ -1,0 +1,11 @@
+# A public key of a signer (provenance-ddf DES-0039): for approvals, what
+# `provenance sign keygen` prints; for commits, a line of an SSH .pub file or
+# an armoured GPG public key. revoked_from is the day its signatures stop
+# counting, which may be past.
+record: SignerKey
+fields:
+  - name: key
+    type: text
+    required: true
+  - name: revoked_from
+    type: date
