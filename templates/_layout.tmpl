@@ -3,7 +3,8 @@
      stylesheet and site links), .Component (.Code, .Name), the page
      content via {{template "content" .}}, and the git stamps (Detailed
      Design §4): .GitSHA, .ContentHash, and for this page .LastChangedSHA and
-     .Revisions. `short` abbreviates a commit hash. .Page ("entity",
+     .Revisions, .Signatures, those of what the page shows, and .Founding,
+     the first signature of all (DES-0040). `short` abbreviates a commit hash. .Page ("entity",
      "index" or "type"), .Type and .Entity say what the page shows; they
      are written on <body> for the stylesheet. */}}
 <!DOCTYPE html>
@@ -21,6 +22,20 @@
 </header>
 <main class="dhf-main">
 {{template "content" .}}
+{{- /* A protocol's own template shows its signatures. */}}
+{{- if and .Signatures (ne .Type "VerificationProtocol")}}
+<section class="dhf-revisions">
+<h2>Signatures</h2>
+<table>
+<thead><tr>{{if eq .Page "type"}}<th>ID</th>{{end}}<th>Name</th><th>Meaning</th><th>Role</th><th>Date and time</th></tr></thead>
+<tbody>
+{{- range .Signatures}}
+<tr>{{if eq $.Page "type"}}<td>{{.Entity}}</td>{{end}}<td>{{.Name}}</td><td>{{.Meaning}}</td><td>{{.Role}}</td><td>{{.Date}} {{.Time}} UTC</td></tr>
+{{- end}}
+</tbody>
+</table>
+</section>
+{{- end}}
 {{- with .Revisions}}
 <section class="dhf-revisions">
 <h2>Revision history</h2>
@@ -41,6 +56,9 @@ Controlled content, generated from the design repository. Printed copies are unc
 <p class="dhf-stamp">Generated from commit <code>{{short .}}</code>
 {{- with $.ContentHash}} · content hash <code>{{.}}</code>{{end}}
 {{- with $.LastChangedSHA}} · this page last changed in <code>{{short .}}</code>{{end}}</p>
+{{- end}}
+{{- with .Founding}}
+<p class="dhf-stamp">Signatures founded by {{.Name}} ({{.Signer}}) in entry <code>{{.Entry}}</code></p>
 {{- end}}
 </footer>
 </body>

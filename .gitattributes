@@ -1,0 +1,4 @@
+# LF on every platform: a shell script checked out on Windows with CRLF
+# doesn't run (tools/signing/sign.sh), and fmt writes LF (provenance-ddf
+# DES-0038). Signatures count either way.
+* text=auto eol=lf

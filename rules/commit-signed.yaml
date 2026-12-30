@@ -1,0 +1,9 @@
+# Every commit after those .component names in signed_history_after is
+# signed with an approved signer's commit key (provenance-ddf DES-0061), an
+# agent's and the git host's like anyone's.
+severity: error
+message: "commit is not signed by an approved signer"
+from: commits
+where:
+  field: signer
+  operator: missing

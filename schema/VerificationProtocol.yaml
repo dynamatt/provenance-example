@@ -23,31 +23,22 @@ fields:
       - name: acceptance_criteria
         type: text
         required: true
+  # Approved by electronic signature (provenance-ddf DES-0040): one in the
+  # verification role and one in quality, by two different people, over the
+  # content as it is now. signatures is a list every entity has, one row per
+  # signature that counts, so an edit makes the protocol a draft again.
   - name: status
-    type: ApprovalStatus
-    required: true
-  # Who approved the protocol, and when (provenance-ddf DES-0058). Until
-  # `provenance sign` exists an approval is the record's own data: a row a
-  # person committed, not an electronic signature. The protocol is approved
-  # again after every change to its procedure or steps
-  # (rules/approval-current.yaml), and evidence is run or justified after its
-  # protocol's latest approval (rules/evidence-after-approval.yaml).
-  - name: approvals
-    type: list
-    fields:
-      - name: approver
-        type: string
-        required: true
-      - name: date
-        type: date
-        required: true
-      - name: meaning
-        type: string
-        required: true
+    type: calculated
+    formula: >-
+      IF(AND(COUNTUNIQUE(signatures[meaning = "approved", role = "verification"].signer) >= 1,
+      COUNTUNIQUE(signatures[meaning = "approved", role = "quality"].signer) >= 1,
+      COUNTUNIQUE(signatures[meaning = "approved"].signer) >= 2), "approved", "draft")
+  # The day the latest of them was made, from its timestamp. Evidence is run
+  # or justified after it (rules/evidence-after-approval.yaml).
   - name: approved_on
     type: calculated
     friendly_name: Approved on
-    formula: "MAX(approvals[].date)"
+    formula: 'MAX(signatures[meaning = "approved"].date)'
   # Declared here, on the later artefact: adding verification never edits the
   # requirement. Requirements see it as the derived `verified_by` facet.
   - name: verifies

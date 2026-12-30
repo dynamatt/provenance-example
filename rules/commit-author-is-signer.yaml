@@ -1,0 +1,11 @@
+# A commit's author is whatever its maker wrote; its signer is proved. The
+# git host signs merges for the person who pressed the button, so its own
+# are left out.
+severity: warning
+message: "the commit's author is not who signed it"
+from: commits
+where:
+  field: signer
+  where:
+    - {field: name, operator: not_equals, value_of: ^author}
+    - {field: roles, operator: not_equals, value: git_host}
