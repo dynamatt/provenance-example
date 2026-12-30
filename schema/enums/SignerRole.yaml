@@ -1,4 +1,4 @@
-# What a signer may sign as. automation and git_host approve nothing: they
-# sign commits only.
+# What a signer may sign as. automation, a cloud AI agent,
+# and git_host approve nothing: they sign commits only.
 enum: SignerRole
 values: [quality, configuration, verification, automation, git_host]

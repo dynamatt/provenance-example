@@ -1,4 +1,6 @@
-# A commit an AI agent wrote names the model it used, on a line of its own.
+# A commit a cloud AI agent signed names the model it used, on a line of its
+# own. One made by an agent on someone's own computer is signed as theirs, so
+# nothing shows an agent wrote it unless they keep that line.
 severity: warning
 message: "an agent's commit that does not name its model, on a Co-Authored-By: line"
 from: commits

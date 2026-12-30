@@ -55,9 +55,14 @@ jobs:
 
       # One run writes every report. Nothing is written if a report
       # template fails, so the upload below only runs when there is a
-      # report to upload. A pull request is checked out as the merge GitHub
-      # would make, a temporary commit of its own: the rules on commits read
-      # the branch's last commit instead.
+      # report to upload.
+      #
+      # --commits-from doesn't check fewer commits. It says which commit to
+      # start from, and every one before it is still checked, back to
+      # signed_history_after in .component. For a pull request GitHub checks
+      # out a merge it makes up for the test, which nobody signed and which
+      # never joins the history, so commit-signed would always fail on it.
+      # Starting from the branch's own last commit leaves out only that one.
       - name: Validate
         run: >-
           provenance validate

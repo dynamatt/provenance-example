@@ -159,7 +159,7 @@ entity's body.)
 | `VER-0001`, `DOC-0004`, `DOC-0005` | Section and item references (provenance-ddf DES-0034): tagged headings (`## Records {#records}`) and ordered steps, one nested (`{#zero-probe}`, item 2(b)), every step written `1.` (Markdown counts them, so steps can be added without renumbering), referred to in each mode: `[[#preparation]]` (Section 1), `:number` (clause 6), `:title` (Records) and `:long` (Section 1 Preparation). VER-0001's own references show Section 1 on its page and Section 5.1.1 inside DOC-0004, which embeds it; DOC-0005, which doesn't, shows "of VER-0001". `templates/style.css` hides a requirement's section numbers |
 | `schema/Evidence.yaml`, `VER/EVD-*.md` | Justification as a record's own data (provenance-ddf DES-0058): dated `justifications` and `current_as_of`, the later of the execution date and the latest justification. EVD-0001 is justified after its protocol's changes, EVD-0002 isn't |
 | `schema/VerificationProtocol.yaml` | Approval by signature (provenance-ddf DES-0040): `status` is calculated from `signatures`, `approved` with one signature in the verification role and one in quality by two people, and `approved_on` is the day of the latest. An edit makes the protocol a draft again |
-| `schema/Person.yaml`, `schema/records/SignerKey.yaml`, `PER/` | The signer type (provenance-ddf DES-0039): two people, an AI agent and the git host, each with roles; the last two have roles that approve nothing |
+| `schema/Person.yaml`, `schema/records/SignerKey.yaml`, `PER/` | The signer type (provenance-ddf DES-0039): two people, a cloud AI agent and the git host, each with roles; the last two have roles that approve nothing. `signs:` holds each role to what it signs (`provenance sign roles` lists it) |
 | `rules/*.yaml` | Rules written as queries, one per kind of check — see below |
 | `.signatures/` | The ledger: signers approved, the configuration approved, the records approved, each with a public authority's timestamp |
 
@@ -231,7 +231,7 @@ The two people are invented, and their keys and passphrase are published in
 The timestamps are real: DigiCert's public authority dated each one.
 
 Every commit after the one `.component` names in `signed_history_after` is
-signed: an agent's with its SSH key (PER-0003), a merge made on GitHub with
+signed: a cloud AI agent's with its service's SSH key (PER-0003), a merge made on GitHub with
 GitHub's own (PER-0004). Merge pull requests with a merge commit. Squashing
 or rebasing one leaves the approvals counting, but `signed-commit-in-history`
 and `commit-not-squashed` report it.

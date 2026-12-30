@@ -1,18 +1,53 @@
-# Whoever signs (provenance-ddf DES-0039): a person, an automated agent or a
-# git host, with nothing here to tell them apart but their roles. signer:
-# marks the type, naming its fields and which roles approve signers and the
-# project's configuration (.component, schema/, rules/ and templates/). A
-# signer's keys and roles count once their record is signed in the
-# approved_by role, so editing one gives nobody anything until then.
+# Whoever signs (provenance-ddf DES-0039): a person, or a service that signs
+# commits with a key of its own, such as a git host or a cloud AI agent. An
+# agent on someone's own computer signs with that person's commit key and has
+# no record. A signer's keys and roles count once their record is approved,
+# so editing one gives nobody anything until then.
 type: Person
 id_prefix: PER
+# Marks this as the type whose records sign, and tells Provenance which of
+# its fields to read. The words on the right are this project's own.
 signer:
+  # The fields that hold a signer's keys, and in each row the key and the day
+  # it is revoked from.
   approval_keys: {field: approval_keys, key: key, revoked: revoked_from}
   commit_keys: {field: commit_keys, key: key, revoked: revoked_from}
+  # The field that lists a signer's roles.
   roles: roles
+  # The enum of what a signature can mean.
   meanings: SignatureMeaning
+  # Who lets people sign: a record of this type, with its keys and roles,
+  # counts once someone in this role has signed it with this meaning.
   approved_by: {role: quality, meaning: approved}
+  # Who approves .component, schema/, rules/ and templates/, in the same way.
   configuration_approved_by: {role: configuration, meaning: approved}
+  # What each role signs; provenance sign refuses anything else. Each where:
+  # is the same: no signature in that role yet, or one whose commit is gone.
+  signs:
+    - role: quality
+      meaning: approved
+      from: any
+      where:
+        field: signatures
+        where:
+          - {field: role, operator: equals, value: quality}
+          - {field: meaning, operator: equals, value: approved}
+          - {field: commit_in_history, operator: equals, value: true}
+        aggregation: {type: count}
+        operator: less_than
+        value: 1
+    - role: verification
+      meaning: approved
+      from: VerificationProtocol
+      where:
+        field: signatures
+        where:
+          - {field: role, operator: equals, value: verification}
+          - {field: meaning, operator: equals, value: approved}
+          - {field: commit_in_history, operator: equals, value: true}
+        aggregation: {type: count}
+        operator: less_than
+        value: 1
 fields:
   - name: name
     type: string
